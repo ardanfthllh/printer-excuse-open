@@ -19,11 +19,16 @@ ENTRY = (
 MAX_CHARS = 160
 
 
-def build_entry() -> str:
-    """Return the excuse line, stripped of any stray whitespace."""
-    line = ENTRY.strip()
+def validate_entry(line: str) -> str:
+    """Check one candidate line against the competition gate.
+
+    Gate (competition.yaml): /output/entry.txt must be UTF-8 text of
+    1 to 160 characters, not only whitespace, a single line. Only a
+    valid entry goes before the judge; an invalid one takes no prize.
+    """
+    line = line.strip()
     if not line:
-        raise ValueError("entry must not be empty")
+        raise ValueError("entry must not be empty or only whitespace")
     if len(line) > MAX_CHARS:
         raise ValueError(
             f"entry is {len(line)} characters, over the {MAX_CHARS} limit"
@@ -31,6 +36,17 @@ def build_entry() -> str:
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
     return line
+
+
+def build_entry() -> str:
+    """Return the excuse line, validated against the gate.
+
+    Judge brief: the line must be a fresh, spoken excuse for the
+    printer failing at the worst moment — no stock paper-jam, toner
+    or error-code lines. The protest angle keeps it specific to the
+    printer and lands in one breath.
+    """
+    return validate_entry(ENTRY)
 
 
 def main() -> None:
